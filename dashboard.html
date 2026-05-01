@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ShopiCI — Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --blue: #1E3A8A;
+      --blue-mid: #2563EB;
+      --blue-light: #3B82F6;
+      --blue-pale: #EFF6FF;
+      --blue-ultra: #F0F7FF;
+      --white: #FFFFFF;
+      --text: #0F172A;
+      --muted: #64748B;
+      --border: #E2E8F0;
+      --gray: #F8FAFC;
+      --green: #22C55E;
+      --green-light: #F0FDF4;
+      --orange: #F59E0B;
+      --orange-light: #FFFBEB;
+      --red: #EF4444;
+      --red-light: #FEF2F2;
+      --sidebar: 260px;
+    }
+    body { font-family: 'DM Sans', sans-serif; background: var(--gray); color: var(--text); display: flex; min-height: 100vh; }
+
+    /* SIDEBAR */
+    .sidebar { width: var(--sidebar); min-height: 100vh; background: #0F172A; display: flex; flex-direction: column; position: fixed; left: 0; top: 0; bottom: 0; z-index: 100; }
+    .sidebar-logo { padding: 20px; border-bottom: 1px solid rgba(255,255,255,0.08); display: flex; align-items: center; gap: 10px; }
+    .sidebar-logo h1 { font-family: 'Syne', sans-serif; font-size: 1.4rem; font-weight: 800; color: white; }
+    .sidebar-logo h1 span { color: var(--blue-light); }
+    .logo-icon { width: 32px; height: 32px; background: var(--blue); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-family: 'Syne', sans-serif; font-weight: 800; color: white; font-size: 0.75rem; flex-shrink: 0; }
+    .sidebar-nav { padding: 12px; flex: 1; overflow-y: auto; }
+    .nav-label { font-size: 0.65rem; color: rgba(255,255,255,0.3); text-transform: uppercase; letter-spacing: 1.5px; padding: 16px 8px 6px; }
+    .nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; cursor: pointer; transition: all 0.15s; margin-bottom: 2px; font-size: 0.875rem; color: rgba(255,255,255,0.55); text-decoration: none; border: none; background: transparent; width: 100%; text-align: left; font-family: 'DM Sans', sans-serif; }
+    .nav-item:hover { background: rgba(255,255,255,0.08); color: white; }
+    .nav-item.active { background: var(--blue); color: white; font-weight: 600; }
+    .nav-icon { font-size: 1rem; width: 20px; text-align: center; flex-shrink: 0; }
+    .nav-badge { margin-left: auto; background: var(--orange); color: white; font-size: 0.65rem; font-weight: 700; padding: 2px 7px; border-radius: 100px; }
+    .sidebar-bottom { padding: 16px; border-top: 1px solid rgba(255,255,255,0.08); }
+    .user-info { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 8px; }
+    .user-avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--blue); display: flex; align-items: center; justify-content: center; font-family: 'Syne', sans-serif; font-weight: 700; color: white; font-size: 0.85rem; flex-shrink: 0; }
+    .user-name { font-size: 0.82rem; font-weight: 600; color: white; }
+    .user-plan { font-size: 0.7rem; color: rgba(255,255,255,0.4); }
+
+    /* MAIN */
+    .main { margin-left: var(--sidebar); flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+
+    /* TOPBAR */
+    .topbar { background: white; border-bottom: 1px solid var(--border); padding: 0 28px; height: 60px; display: flex; align-items: center; gap: 16px; position: sticky; top: 0; z-index: 50; }
+    .search-bar { flex: 1; max-width: 480px; display: flex; align-items: center; gap: 10px; background: var(--gray); border: 1.5px solid var(--border); border-radius: 10px; padding: 8px 16px; transition: border-color 0.2s; }
+    .search-bar:hover { border-color: var(--blue-light); }
+    .search-bar input { border: none; background: transparent; font-family: 'DM Sans', sans-serif; font-size: 0.88rem; color: var(--text); outline: none; flex: 1; }
+    .search-bar input::placeholder { color: var(--muted); }
+    .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+    .topbar-btn { padding: 8px 16px; border-radius: 8px; font-family: 'DM Sans', sans-serif; font-size: 0.82rem; font-weight: 600; cursor: pointer; transition: all 0.15s; border: 1.5px solid var(--border); background: transparent; color: var(--text); }
+    .topbar-btn:hover { border-color: var(--blue); color: var(--blue); }
+    .topbar-btn.primary { background: var(--blue); border-color: var(--blue); color: white; }
+    .topbar-btn.primary:hover { background: var(--blue-mid); }
+    .notif-btn { width: 36px; height: 36px; border-radius: 8px; border: 1.5px solid var(--border); background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 1rem; position: relative; }
+    .notif-dot { position: absolute; top: 5px; right: 5px; width: 7px; height: 7px; border-radius: 50%; background: var(--red); }
+
+    /* CONTENT */
+    .content { padding: 28px; flex: 1; }
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* PAGE ACCUEIL */
+    .welcome-title { font-family: 'Syne', sans-serif; font-size: 1.6rem; font-weight: 800; color: var(--text); margin-bottom: 4px; }
+    .welcome-sub { font-size: 0.9rem; color: var(--muted); margin-bottom: 28px; }
+    .ai-box { background: white; border: 1.5px solid var(--border); border-radius: 16px; padding: 20px; margin-bottom: 28px; }
+    .ai-box-title { font-family: 'Syne', sans-serif; font-size: 0.9rem; font-weight: 700; color: var(--text); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+    .ai-input-wrap { display: flex; align-items: center; gap: 10px; background: var(--gray); border: 1.5px solid var(--border); border-radius: 12px; padding: 12px 16px; margin-bottom: 14px; transition: border-color 0.2s; }
+    .ai-input-wrap:hover { border-color: var(--blue-light); }
+    .ai-input-wrap input { border: none; background: transparent; font-family: 'DM Sans', sans-serif; font-size: 0.9rem; color: var(--text); outline: none; flex: 1; }
+    .ai-input-wrap input::placeholder { color: var(--muted); }
+    .ai-send-btn { padding: 6px 16px; border-radius: 8px; border: none; background: var(--blue); color: white; font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.8rem; cursor: pointer; }
+    .ai-questions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .ai-q-btn { padding: 7px 14px; border-radius: 100px; border: 1.5px solid var(--border); background: white; font-family: 'DM Sans', sans-serif; font-size: 0.78rem; color: var(--text); cursor: pointer; transition: all 0.2s; white-space: nowrap; }
+    .ai-q-btn:hover { border-color: var(--blue); color: var(--blue); background: var(--blue-pale); }
+    .home-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .home-card { background: white; border: 1.5px solid var(--border); border-radius: 20px; padding: 32px 28px; cursor: pointer; transition: all 0.2s; position: relative; overflow: hidden; }
+    .home-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--blue); transform: scaleX(0); transition: transform 0.25s; }
+    .home-card:hover { border-color: var(--blue-light); transform: translateY(-4px); box-shadow: 0 12px 32px rgba(30,58,138,0.1); }
+    .home-card:hover::before { transform: scaleX(1); }
+    .home-card-icon { font-size: 2.5rem; margin-bottom: 16px; display: block; }
+    .home-card-title { font-family: 'Syne', sans-serif; font-size: 1.1rem; font-weight: 800; color: var(--text); margin-bottom: 10px; }
+    .home-card-desc { font-size: 0.85rem; color: var(--muted); line-height: 1.65; margin-bottom: 20px; }
+    .home-card-btn { padding: 10px 24px; border-radius: 10px; border: none; background: var(--blue); color: white; font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
+    .home-card-btn:hover { background: var(--blue-mid); }
+
+    /* PAGE COMMANDES */
+    .page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+    .page-title { font-family: 'Syne', sans-serif; font-size: 1.3rem; font-weight: 800; color: var(--text); }
+    .page-sub { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+    .project-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 28px; }
+    .project-card { background: white; border: 2px solid var(--border); border-radius: 16px; padding: 28px 24px; cursor: pointer; transition: all 0.2s; text-align: center; }
+    .project-card:hover { border-color: var(--blue); transform: translateY(-4px); box-shadow: 0 12px 32px rgba(30,58,138,0.1); }
+    .project-card.selected { border-color: var(--blue); background: var(--blue-pale); }
+    .project-icon { font-size: 2.5rem; margin-bottom: 12px; }
+    .project-title { font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+    .project-desc { font-size: 0.82rem; color: var(--muted); line-height: 1.5; }
+    .projects-list { margin-bottom: 24px; }
+    .projects-list-header { font-family: 'Syne', sans-serif; font-size: 0.9rem; font-weight: 700; color: var(--text); margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; }
+    .add-btn { padding: 6px 14px; border-radius: 8px; border: 1.5px solid var(--border); background: transparent; color: var(--blue); font-size: 0.78rem; font-weight: 600; cursor: pointer; font-family: 'DM Sans', sans-serif; }
+    .project-item { background: white; border: 1.5px solid var(--border); border-radius: 12px; padding: 16px 20px; display: flex; align-items: center; gap: 14px; margin-bottom: 10px; cursor: pointer; transition: all 0.2s; }
+    .project-item:hover { border-color: var(--blue-light); }
+    .project-item-icon { width: 42px; height: 42px; border-radius: 10px; background: var(--blue-pale); display: flex; align-items: center; justify-content: center; font-size: 1.3rem; flex-shrink: 0; }
+    .project-item-info { flex: 1; }
+    .project-item-name { font-family: 'Syne', sans-serif; font-size: 0.88rem; font-weight: 700; color: var(--text); }
+    .project-item-meta { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+    .project-item-right { text-align: right; }
+    .project-item-amount { font-family: 'Syne', sans-serif; font-size: 0.95rem; font-weight: 700; color: var(--blue); }
+    .project-status { display: inline-block; font-size: 0.65rem; font-weight: 700; padding: 2px 8px; border-radius: 100px; margin-top: 4px; }
+    .status-active { background: var(--green-light); color: var(--green); }
+    .status-done { background: var(--gray); color: var(--muted); }
+
+    /* STOCK TABLE */
+    .stock-section { background: white; border: 1.5px solid var(--border); border-radius: 16px; overflow: hidden; margin-bottom: 24px; }
+    .section-header { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+    .section-title { font-family: 'Syne', sans-serif; font-size: 0.9rem; font-weight: 700; color: var(--text); }
+    .search-input { display: flex; align-items: center; gap: 8px; background: var(--gray); border: 1.5px solid var(--border); border-radius: 8px; padding: 6px 12px; }
+    .search-input input { border: none; background: transparent; font-family: 'DM Sans', sans-serif; font-size: 0.82rem; color: var(--text); outline: none; width: 180px; }
+    .search-input input::placeholder { color: var(--muted); }
+    table { width: 100%; border-collapse: collapse; }
+    thead tr { background: var(--gray); }
+    th { padding: 12px 16px; text-align: left; font-size: 0.75rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid var(--border); }
+    td { padding: 14px 16px; font-size: 0.85rem; color: var(--text); border-bottom: 1px solid var(--border); }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: var(--gray); }
+    .stock-badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 100px; font-size: 0.72rem; font-weight: 600; }
+    .stock-ok { background: var(--green-light); color: var(--green); }
+    .stock-low { background: var(--orange-light); color: var(--orange); }
+    .stock-out { background: var(--red-light); color: var(--red); }
+    .amount-in { color: var(--green); font-weight: 700; font-family: 'Syne', sans-serif; }
+    .amount-out { color: var(--blue); font-weight: 700; font-family: 'Syne', sans-serif; }
+    .table-footer { padding: 14px 16px; background: var(--blue-pale); display: flex; gap: 32px; flex-wrap: wrap; }
+    .footer-item { font-size: 0.82rem; }
+    .footer-label { color: var(--muted); }
+    .footer-value { font-family: 'Syne', sans-serif; font-weight: 700; color: var(--blue); margin-left: 6px; }
+
+    /* HISTORIQUE */
+    .history-section { background: white; border: 1.5px solid var(--border); border-radius: 16px; overflow: hidden; margin-top: 24px; }
+    .history-day { padding: 10px 20px; background: var(--gray); font-size: 0.78rem; font-weight: 700; color: var(--muted); }
+    .history-item { display: flex; align-items: center; gap: 14px; padding: 14px 20px; border-bottom: 1px solid var(--border); transition: background 0.15s; }
+    .history-item:last-child { border-bottom: none; }
+    .history-item:hover { background: var(--gray); }
+    .history-icon { width: 36px; height: 36px; border-radius: 9px; background: var(--green-light); display: flex; align-items: center; justify-content: center; font-size: 0.9rem; flex-shrink: 0; }
+    .history-info { flex: 1; }
+    .history-name { font-size: 0.85rem; font-weight: 600; color: var(--text); }
+    .history-meta { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+    .history-right { text-align: right; }
+    .history-amount { font-family: 'Syne', sans-serif; font-size: 0.88rem; font-weight: 700; color: var(--text); }
+    .history-time { font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
+
+    /* PAGE BOUTIQUE */
+    .themes-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 28px; }
+    .theme-card { background: white; border: 2px solid var(--border); border-radius: 16px; overflow: hidden; transition: all 0.2s; cursor: pointer; }
+    .theme-card:hover { border-color: var(--blue); transform: translateY(-4px); box-shadow: 0 12px 32px rgba(30,58,138,0.1); }
+    .theme-preview { height: 140px; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; position: relative; }
+    .theme-badge { position: absolute; top: 10px; right: 10px; font-size: 0.65rem; font-weight: 700; padding: 3px 10px; border-radius: 100px; background: white; color: var(--blue); }
+    .theme-info { padding: 16px; }
+    .theme-name { font-family: 'Syne', sans-serif; font-size: 0.9rem; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+    .theme-desc { font-size: 0.75rem; color: var(--muted); margin-bottom: 12px; }
+    .theme-btn { width: 100%; padding: 9px; border-radius: 8px; border: none; background: var(--blue); color: white; font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.8rem; cursor: pointer; }
+    .customize-layout { display: grid; grid-template-columns: 1fr 1.5fr; gap: 20px; }
+    .customize-panel { background: white; border: 1.5px solid var(--border); border-radius: 16px; overflow: hidden; }
+    .customize-panel-title { padding: 16px 20px; border-bottom: 1px solid var(--border); font-family: 'Syne', sans-serif; font-size: 0.9rem; font-weight: 700; color: var(--text); }
+    .customize-form { padding: 20px; }
+    .form-group { margin-bottom: 16px; }
+    .form-label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+    .form-input { width: 100%; padding: 10px 14px; border-radius: 8px; border: 1.5px solid var(--border); font-family: 'DM Sans', sans-serif; font-size: 0.88rem; color: var(--text); outline: none; transition: border-color 0.2s; }
+    .form-input:focus { border-color: var(--blue-light); }
+    .color-row { display: flex; gap: 10px; align-items: center; }
+    .color-input { width: 40px; height: 40px; border-radius: 8px; border: 1.5px solid var(--border); cursor: pointer; padding: 2px; }
+    .upload-zone { border: 2px dashed var(--border); border-radius: 10px; padding: 20px; text-align: center; cursor: pointer; transition: all 0.2s; }
+    .upload-zone:hover { border-color: var(--blue); background: var(--blue-pale); }
+    .upload-zone p { font-size: 0.8rem; color: var(--muted); margin-top: 6px; }
+    .preview-panel { background: white; border: 1.5px solid var(--border); border-radius: 16px; overflow: hidden; }
+    .preview-topbar { padding: 12px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+    .preview-title { font-family: 'Syne', sans-serif; font-size: 0.88rem; font-weight: 700; color: var(--text); }
+    .preview-toggle { display: flex; gap: 6px; }
+    .preview-toggle-btn { padding: 5px 12px; border-radius: 6px; border: 1.5px solid var(--border); background: transparent; font-size: 0.75rem; cursor: pointer; font-family: 'DM Sans', sans-serif; }
+    .preview-toggle-btn.active { background: var(--blue); color: white; border-color: var(--blue); }
+    .preview-frame { padding: 20px; background: var(--gray); min-height: 300px; display: flex; align-items: center; justify-content: center; }
+    .mock-site { background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.1); width: 100%; }
+    .mock-nav { background: var(--blue); padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; }
+    .mock-logo { font-family: 'Syne', sans-serif; font-weight: 800; color: white; font-size: 0.9rem; }
+    .mock-btn { background: white; color: var(--blue); border: none; padding: 5px 12px; border-radius: 5px; font-size: 0.72rem; font-weight: 700; }
+    .mock-hero { padding: 24px 16px; background: linear-gradient(135deg, var(--blue-pale), var(--blue-ultra)); text-align: center; }
+    .mock-hero-title { font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 800; color: var(--blue); margin-bottom: 6px; }
+    .mock-hero-sub { font-size: 0.72rem; color: var(--muted); }
+    .mock-products { padding: 16px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .mock-product { background: var(--gray); border-radius: 8px; padding: 10px; text-align: center; }
+    .mock-product-img { font-size: 1.5rem; margin-bottom: 4px; }
+    .mock-product-name { font-size: 0.65rem; font-weight: 600; color: var(--text); }
+    .mock-product-price { font-size: 0.65rem; color: var(--blue); font-weight: 700; }
+    .publish-row { padding: 16px 20px; border-top: 1px solid var(--border); display: flex; gap: 10px; justify-content: flex-end; }
+
+    /* PAGE COMMANDES PROVISOIRES */
+    .prov-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 28px; }
+    .prov-card { background: white; border: 1.5px solid var(--border); border-radius: 16px; padding: 28px 24px; cursor: pointer; transition: all 0.2s; }
+    .prov-card:hover { border-color: var(--blue); transform: translateY(-4px); box-shadow: 0 12px 32px rgba(30,58,138,0.1); }
+    .prov-icon { font-size: 2rem; margin-bottom: 14px; }
+    .prov-title { font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+    .prov-desc { font-size: 0.82rem; color: var(--muted); line-height: 1.6; margin-bottom: 16px; }
+    .prov-btn { padding: 9px 20px; border-radius: 8px; border: none; background: var(--blue); color: white; font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.82rem; cursor: pointer; }
+    .abandoned-list { background: white; border: 1.5px solid var(--border); border-radius: 16px; overflow: hidden; }
+    .abandoned-item { display: flex; align-items: center; gap: 14px; padding: 16px 20px; border-bottom: 1px solid var(--border); transition: background 0.15s; }
+    .abandoned-item:last-child { border-bottom: none; }
+    .abandoned-item:hover { background: var(--gray); }
+    .abandoned-avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--blue-pale); display: flex; align-items: center; justify-content: center; font-size: 1rem; flex-shrink: 0; }
+    .abandoned-info { flex: 1; }
+    .abandoned-name { font-size: 0.85rem; font-weight: 600; color: var(--text); }
+    .abandoned-product { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+    .abandoned-time { font-size: 0.72rem; color: var(--orange); margin-top: 2px; }
+    .abandoned-right { display: flex; gap: 8px; align-items: center; }
+    .abandoned-amount { font-family: 'Syne', sans-serif; font-size: 0.88rem; font-weight: 700; color: var(--text); }
+    .remind-btn { padding: 6px 14px; border-radius: 8px; border: 1.5px solid var(--border); background: transparent; color: var(--blue); font-size: 0.75rem; font-weight: 600; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.2s; }
+    .remind-btn:hover { background: var(--blue-pale); border-color: var(--blue); }
+
+    /* PAGE EMPLOYES */
+    .employee-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
+    .employee-card { background: white; border: 1.5px solid var(--border); border-radius: 16px; padding: 20px; text-align: center; transition: all 0.2s; }
+    .employee-card:hover { border-color: var(--blue-light); transform: translateY(-2px); }
+    .employee-avatar { width: 56px; height: 56px; border-radius: 50%; background: var(--blue); display: flex; align-items: center; justify-content: center; font-family: 'Syne', sans-serif; font-weight: 700; color: white; font-size: 1.1rem; margin: 0 auto 12px; }
+    .employee-name { font-family: 'Syne', sans-serif; font-size: 0.9rem; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+    .employee-role { font-size: 0.75rem; color: var(--muted); margin-bottom: 12px; }
+    .employee-stats { display: flex; gap: 12px; justify-content: center; margin-bottom: 12px; }
+    .emp-stat { text-align: center; }
+    .emp-stat-value { font-family: 'Syne', sans-serif; font-size: 0.9rem; font-weight: 700; color: var(--blue); }
+    .emp-stat-label { font-size: 0.65rem; color: var(--muted); }
+    .employee-badge { display: inline-block; padding: 3px 10px; border-radius: 100px; font-size: 0.68rem; font-weight: 700; margin-bottom: 12px; }
+    .badge-present { background: var(--green-light); color: var(--green); }
+    .badge-absent { background: var(--red-light); color: var(--red); }
+    .emp-actions { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
+    .emp-btn { padding: 6px 12px; border-radius: 7px; border: 1.5px solid var(--border); background: transparent; font-size: 0.72rem; font-weight: 600; cursor: pointer; font-family: 'DM Sans', sans-serif; color: var(--text); transition: all 0.2s; }
+    .emp-btn:hover { border-color: var(--blue); color: var(--blue); }
+    .emp-btn.primary { background: var(--blue); color: white; border-color: var(--blue); }
+    .motivation-section { background: white; border: 1.5px solid var(--border); border-radius: 16px; overflow: hidden; }
+    .motivation-input-wrap { padding: 20px; display: flex; gap: 10px; }
+    .motivation-input { flex: 1; padding: 10px 14px; border-radius: 8px; border: 1.5px solid var(--border); font-family: 'DM Sans', sans-serif; font-size: 0.88rem; color: var(--text); outline: none; }
+    .motivation-send { padding: 10px 20px; border-radius: 8px; border: none; background: var(--blue); color: white; font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
+    .motivation-item { display: flex; align-items: flex-start; gap: 12px; padding: 14px 20px; border-top: 1px solid var(--border); }
+    .motivation-emoji { font-size: 1.3rem; flex-shrink: 0; }
+    .motivation-text { font-size: 0.85rem; color: var(--text); line-height: 1.5; }
+    .motivation-meta { font-size: 0.72rem; color: var(--muted); margin-top: 4px; }
+
+    @media (max-width: 768px) {
+      .sidebar { display: none; }
+      .main { margin-left: 0; }
+      .home-cards { grid-template-columns: 1fr; }
+      .project-choices { grid-template-columns: 1fr; }
+      .themes-grid { grid-template-columns: 1fr; }
+      .customize-layout { grid-template-columns: 1fr; }
+      .prov-grid { grid-template-columns: 1fr; }
+      .employee-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">S</div>
+      <h1>Shopi<span>CI</span></h1>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-label">Principal</div>
+      <button class="nav-item active" onclick="showPage('accueil', this)"><span class="nav-icon">🏠</span> Accueil</button>
+      <button class="nav-item" onclick="showPage('commandes', this)"><span class="nav-icon">🛍️</span> Commandes <span class="nav-badge">4</span></button>
+      <button class="nav-item" onclick="showPage('provisoires', this)"><span class="nav-icon">📋</span> Commandes provisoires</button>
+      <button class="nav-item" onclick="showPage('boutique', this)"><span class="nav-icon">🌐</span> Boutique en ligne</button>
+      <button class="nav-item" onclick="showPage('employes', this)"><span class="nav-icon">👤</span> Employés</button>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="user-info">
+        <div class="user-avatar">RK</div>
+        <div>
+          <div class="user-name">Roméo Koffi</div>
+          <div class="user-plan">Plan Standard</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="topbar">
+      <div class="search-bar">
+        <span>🔍</span>
+        <input type="text" placeholder="Rechercher un service, produit, commande..."/>
+      </div>
+      <div class="topbar-right">
+        <button class="topbar-btn">🔗 Ma boutique</button>
+        <button class="topbar-btn primary">+ Nouveau</button>
+        <button class="notif-btn">🔔<div class="notif-dot"></div></button>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- ACCUEIL -->
+      <div class="page active" id="page-accueil">
+        <div class="welcome-title">Bonsoir, Roméo 👋</div>
+        <div class="welcome-sub">Que veux-tu faire aujourd'hui ?</div>
+        <div class="ai-box">
+          <div class="ai-box-title">🤖 Assistant ShopiCI</div>
+          <div class="ai-input-wrap">
+            <span>💬</span>
+            <input type="text" placeholder="Demandez quelque chose..."/>
+            <button class="ai-send-btn">Envoyer</button>
+          </div>
+          <div class="ai-questions">
+            <button class="ai-q-btn">Comment ajouter un produit ?</button>
+            <button class="ai-q-btn">Comment configurer mes paiements ?</button>
+            <button class="ai-q-btn">Comment gérer mes commandes ?</button>
+            <button class="ai-q-btn">Comment augmenter mes ventes ?</button>
+            <button class="ai-q-btn">Comment livrer à Bouaké ?</button>
+          </div>
+        </div>
+        <div class="home-cards">
+          <div class="home-card" onclick="showPage('commandes', document.querySelector('[onclick*=commandes]'))">
+            <span class="home-card-icon">🏪</span>
+            <div class="home-card-title">Gestion de ma boutique</div>
+            <div class="home-card-desc">Nous vous aidons dans la gestion de votre boutique pour ne perdre aucun franc. Savoir tout sur comment votre business fonctionne même étant à la maison.</div>
+            <button class="home-card-btn">Commencer →</button>
+          </div>
+          <div class="home-card" onclick="showPage('boutique', document.querySelector('[onclick*=boutique]'))">
+            <span class="home-card-icon">🌐</span>
+            <div class="home-card-title">Création de ma boutique en ligne</div>
+            <div class="home-card-desc">Créez votre boutique en ligne professionnelle en quelques minutes. Vendez partout en Côte d'Ivoire sans ouvrir un seul magasin physique.</div>
+            <button class="home-card-btn">Commencer →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- COMMANDES -->
+      <div class="page" id="page-commandes">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Commandes</div>
+            <div class="page-sub">Gestion complète de ta boutique physique</div>
+          </div>
+          <button class="topbar-btn primary">+ Nouveau projet</button>
+        </div>
+        <div class="project-choices">
+          <div class="project-card" onclick="selectProject(this)">
+            <div class="project-icon">🆕</div>
+            <div class="project-title">Nouveau projet</div>
+            <div class="project-desc">Tu viens d'acheter un nouveau stock. ShopiCI t'accompagne depuis le début pour suivre chaque vente.</div>
+          </div>
+          <div class="project-card" onclick="selectProject(this)">
+            <div class="project-icon">🔄</div>
+            <div class="project-title">Projet déjà en cours</div>
+            <div class="project-desc">Tu as déjà un stock en cours. Renseigne ce que tu as vendu et ce qu'il reste. ShopiCI reprend le suivi.</div>
+          </div>
+        </div>
+        <div class="projects-list">
+          <div class="projects-list-header">Mes projets actifs <button class="add-btn">+ Ajouter</button></div>
+          <div class="project-item">
+            <div class="project-item-icon">👗</div>
+            <div class="project-item-info">
+              <div class="project-item-name">Robes Wax — Lot 3</div>
+              <div class="project-item-meta">500 unités · Démarré le 15 Avril 2025</div>
+            </div>
+            <div class="project-item-right">
+              <div class="project-item-amount">832 500 FCFA</div>
+              <div class="project-status status-active">● En cours</div>
+            </div>
+          </div>
+          <div class="project-item">
+            <div class="project-item-icon">👜</div>
+            <div class="project-item-info">
+              <div class="project-item-name">Sacs Bazin Premium</div>
+              <div class="project-item-meta">200 unités · Démarré le 20 Avril 2025</div>
+            </div>
+            <div class="project-item-right">
+              <div class="project-item-amount">276 000 FCFA</div>
+              <div class="project-status status-active">● En cours</div>
+            </div>
+          </div>
+          <div class="project-item">
+            <div class="project-item-icon">💍</div>
+            <div class="project-item-info">
+              <div class="project-item-name">Bijoux Kente</div>
+              <div class="project-item-meta">150 unités · Terminé le 28 Avril 2025</div>
+            </div>
+            <div class="project-item-right">
+              <div class="project-item-amount">224 000 FCFA</div>
+              <div class="project-status status-done">Terminé</div>
+            </div>
+          </div>
+        </div>
+        <div class="stock-section">
+          <div class="section-header">
+            <div class="section-title">📊 Tableau de suivi du stock</div>
+            <div class="search-input"><span>🔍</span><input type="text" placeholder="Rechercher un article..."/></div>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Article</th>
+                <th>Stock initial</th>
+                <th>Vendus</th>
+                <th>Restant</th>
+                <th>Statut</th>
+                <th>Argent rentré</th>
+                <th>Argent dehors</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Robe Wax</strong></td><td>500</td><td>45</td><td>455</td><td><span class="stock-badge stock-ok">✓ En stock</span></td><td class="amount-in">832 500 F</td><td class="amount-out">8 417 500 F</td></tr>
+              <tr><td><strong>Sac Bazin</strong></td><td>200</td><td>23</td><td>177</td><td><span class="stock-badge stock-ok">✓ En stock</span></td><td class="amount-in">276 000 F</td><td class="amount-out">2 124 000 F</td></tr>
+              <tr><td><strong>Bijoux Kente</strong></td><td>150</td><td>148</td><td>2</td><td><span class="stock-badge stock-low">⚠ Faible</span></td><td class="amount-in">1 184 000 F</td><td class="amount-out">16 000 F</td></tr>
+              <tr><td><strong>Foulards</strong></td><td>80</td><td>80</td><td>0</td><td><span class="stock-badge stock-out">✗ Épuisé</span></td><td class="amount-in">440 000 F</td><td class="amount-out">0 F</td></tr>
+            </tbody>
+          </table>
+          <div class="table-footer">
+            <div class="footer-item"><span class="footer-label">Total rentré :</span><span class="footer-value">2 732 500 FCFA</span></div>
+            <div class="footer-item"><span class="footer-label">Total dehors :</span><span class="footer-value">10 557 500 FCFA</span></div>
+            <div class="footer-item"><span class="footer-label">Si tout vendu :</span><span class="footer-value">13 290 000 FCFA</span></div>
+          </div>
+        </div>
+        <div class="history-section">
+          <div class="section-header">
+            <div class="section-title">📋 Historique des ventes</div>
+            <div class="search-input"><span>🔍</span><input type="text" placeholder="Rechercher client ou produit..."/></div>
+          </div>
+          <div class="history-day">Aujourd'hui — 30 Avril 2025</div>
+          <div class="history-item">
+            <div class="history-icon">✅</div>
+            <div class="history-info">
+              <div class="history-name">Robe Wax × 1</div>
+              <div class="history-meta">👤 Fatou Diallo · 📱 +225 07 12 34 56 · Vendu par Aminata</div>
+            </div>
+            <div class="history-right"><div class="history-amount">18 500 FCFA</div><div class="history-time">14h32</div></div>
+          </div>
+          <div class="history-item">
+            <div class="history-icon">✅</div>
+            <div class="history-info">
+              <div class="history-name">Sac Bazin × 2</div>
+              <div class="history-meta">👤 Kouamé Yao · 📱 +225 05 98 76 54 · Vendu par Fatou</div>
+            </div>
+            <div class="history-right"><div class="history-amount">24 000 FCFA</div><div class="history-time">15h10</div></div>
+          </div>
+          <div class="history-item">
+            <div class="history-icon">✅</div>
+            <div class="history-info">
+              <div class="history-name">Bijoux Kente × 1</div>
+              <div class="history-meta">👤 Marie Kouassi · 📱 +225 01 23 45 67 · Vendu par Kouamé</div>
+            </div>
+            <div class="history-right"><div class="history-amount">8 000 FCFA</div><div class="history-time">16h45</div></div>
+          </div>
+          <div class="history-day">Hier — 29 Avril 2025</div>
+          <div class="history-item">
+            <div class="history-icon">✅</div>
+            <div class="history-info">
+              <div class="history-name">Robe Wax × 2</div>
+              <div class="history-meta">👤 Aïssatou Ba · 📱 +225 07 65 43 21 · Vendu par Aminata</div>
+            </div>
+            <div class="history-right"><div class="history-amount">37 000 FCFA</div><div class="history-time">11h15</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BOUTIQUE EN LIGNE -->
+      <div class="page" id="page-boutique">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Boutique en ligne</div>
+            <div class="page-sub">Crée et personnalise ta boutique en ligne</div>
+          </div>
+          <button class="topbar-btn primary">🚀 Publier ma boutique</button>
+        </div>
+        <div class="section-title" style="margin-bottom:16px">🎨 Choisis ton thème</div>
+        <div class="themes-grid">
+          <div class="theme-card"><div class="theme-preview" style="background:linear-gradient(135deg,#1E3A8A,#3B82F6)">👗<div class="theme-badge">Mode</div></div><div class="theme-info"><div class="theme-name">Wax et Mode</div><div class="theme-desc">Parfait pour vêtements et tissus africains</div><button class="theme-btn">Utiliser ce thème</button></div></div>
+          <div class="theme-card"><div class="theme-preview" style="background:linear-gradient(135deg,#BE185D,#F43F5E)">💄<div class="theme-badge">Beauté</div></div><div class="theme-info"><div class="theme-name">Beauty CI</div><div class="theme-desc">Idéal pour cosmétiques et soins</div><button class="theme-btn">Utiliser ce thème</button></div></div>
+          <div class="theme-card"><div class="theme-preview" style="background:linear-gradient(135deg,#15803D,#22C55E)">🍽️<div class="theme-badge">Food</div></div><div class="theme-info"><div class="theme-name">Food Market</div><div class="theme-desc">Pour alimentation et restauration</div><button class="theme-btn">Utiliser ce thème</button></div></div>
+          <div class="theme-card"><div class="theme-preview" style="background:linear-gradient(135deg,#92400E,#F59E0B)">💍<div class="theme-badge">Artisan</div></div><div class="theme-info"><div class="theme-name">Artisan</div><div class="theme-desc">Bijoux et artisanat local</div><button class="theme-btn">Utiliser ce thème</button></div></div>
+          <div class="theme-card"><div class="theme-preview" style="background:linear-gradient(135deg,#1E1B4B,#4F46E5)">📱<div class="theme-badge">Tech</div></div><div class="theme-info"><div class="theme-name">Tech Store</div><div class="theme-desc">Téléphones et électronique</div><button class="theme-btn">Utiliser ce thème</button></div></div>
+          <div class="theme-card"><div class="theme-preview" style="background:linear-gradient(135deg,#374151,#6B7280)">✨<div class="theme-badge">Moderne</div></div><div class="theme-info"><div class="theme-name">Minimaliste</div><div class="theme-desc">Design épuré et moderne</div><button class="theme-btn">Utiliser ce thème</button></div></div>
+        </div>
+        <div class="section-title" style="margin-bottom:16px">⚙️ Personnalise ta boutique</div>
+        <div class="customize-layout">
+          <div class="customize-panel">
+            <div class="customize-panel-title">Options de personnalisation</div>
+            <div class="customize-form">
+              <div class="form-group"><label class="form-label">🏪 Nom de la boutique</label><input type="text" class="form-input" value="Ma Boutique"/></div>
+              <div class="form-group"><label class="form-label">💬 Slogan</label><input type="text" class="form-input" placeholder="Ex : Mode africaine 100% originale"/></div>
+              <div class="form-group"><label class="form-label">🎨 Couleurs</label><div class="color-row"><input type="color" class="color-input" value="#1E3A8A"/><input type="color" class="color-input" value="#3B82F6"/><input type="color" class="color-input" value="#F0F7FF"/></div></div>
+              <div class="form-group"><label class="form-label">🖼️ Logo</label><div class="upload-zone"><div style="font-size:1.5rem">📁</div><p>Uploader ton logo ou<br><strong style="color:var(--blue)">Générer avec l'IA</strong></p></div></div>
+              <div class="form-group"><label class="form-label">🌐 Nom de domaine</label><input type="text" class="form-input" value="maboutique.shopici.com"/></div>
+            </div>
+          </div>
+          <div class="preview-panel">
+            <div class="preview-topbar">
+              <div class="preview-title">👁️ Prévisualisation en temps réel</div>
+              <div class="preview-toggle"><button class="preview-toggle-btn active">📱 Mobile</button><button class="preview-toggle-btn">💻 Ordinateur</button></div>
+            </div>
+            <div class="preview-frame">
+              <div class="mock-site">
+                <div class="mock-nav"><div class="mock-logo">Ma Boutique</div><button class="mock-btn">🛒 Panier</button></div>
+                <div class="mock-hero"><div class="mock-hero-title">Bienvenue dans ma boutique</div><div class="mock-hero-sub">Livraison partout en Côte d'Ivoire</div></div>
+                <div class="mock-products">
+                  <div class="mock-product"><div class="mock-product-img">👗</div><div class="mock-product-name">Robe Wax</div><div class="mock-product-price">18 500 F</div></div>
+                  <div class="mock-product"><div class="mock-product-img">👜</div><div class="mock-product-name">Sac Bazin</div><div class="mock-product-price">12 000 F</div></div>
+                  <div class="mock-product"><div class="mock-product-img">💍</div><div class="mock-product-name">Bijoux</div><div class="mock-product-price">8 000 F</div></div>
+                </div>
+              </div>
+            </div>
+            <div class="publish-row">
+              <button class="topbar-btn">Annuler</button>
+              <button class="topbar-btn primary">💾 Sauvegarder</button>
+              <button class="topbar-btn primary" style="background:var(--green);border-color:var(--green)">🚀 Publier</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- COMMANDES PROVISOIRES -->
+      <div class="page" id="page-provisoires">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Commandes provisoires</div>
+            <div class="page-sub">Commandes manuelles et paniers abandonnés</div>
+          </div>
+        </div>
+        <div class="prov-grid">
+          <div class="prov-card">
+            <div class="prov-icon">📝</div>
+            <div class="prov-title">Créer une commande manuelle</div>
+            <div class="prov-desc">Prenez des commandes par téléphone, envoyez des factures par email et collectez les paiements directement depuis ShopiCI.</div>
+            <button class="prov-btn">+ Créer une commande</button>
+          </div>
+          <div class="prov-card">
+            <div class="prov-icon">🛒</div>
+            <div class="prov-title">Paniers abandonnés</div>
+            <div class="prov-desc">Voyez quand les clients ajoutent un article au panier sans finaliser. Envoyez un rappel par SMS ou email en un clic.</div>
+            <button class="prov-btn">Voir les paniers</button>
+          </div>
+        </div>
+        <div class="section-title" style="margin-bottom:16px">🛒 Paniers abandonnés — 3 clients en attente</div>
+        <div class="abandoned-list">
+          <div class="abandoned-item">
+            <div class="abandoned-avatar">👤</div>
+            <div class="abandoned-info"><div class="abandoned-name">Fatou Diallo · +225 07 12 34 56</div><div class="abandoned-product">Robe Wax Élégance × 1</div><div class="abandoned-time">⏰ Abandonné il y a 2 heures</div></div>
+            <div class="abandoned-right"><div class="abandoned-amount">18 500 FCFA</div><button class="remind-btn">📱 Rappeler</button></div>
+          </div>
+          <div class="abandoned-item">
+            <div class="abandoned-avatar">👤</div>
+            <div class="abandoned-info"><div class="abandoned-name">Aminata Bah · +225 05 98 76 54</div><div class="abandoned-product">Sac Bazin Premium × 2</div><div class="abandoned-time">⏰ Abandonné il y a 5 heures</div></div>
+            <div class="abandoned-right"><div class="abandoned-amount">24 000 FCFA</div><button class="remind-btn">📱 Rappeler</button></div>
+          </div>
+          <div class="abandoned-item">
+            <div class="abandoned-avatar">👤</div>
+            <div class="abandoned-info"><div class="abandoned-name">Marie Kouassi · +225 01 23 45 67</div><div class="abandoned-product">Bijoux Kente × 3</div><div class="abandoned-time">⏰ Abandonné hier</div></div>
+            <div class="abandoned-right"><div class="abandoned-amount">24 000 FCFA</div><button class="remind-btn">📱 Rappeler</button></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- EMPLOYES -->
+      <div class="page" id="page-employes">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Employés</div>
+            <div class="page-sub">Gérez votre équipe et suivez leurs performances</div>
+          </div>
+          <button class="topbar-btn primary">+ Ajouter un employé</button>
+        </div>
+        <div class="employee-grid">
+          <div class="employee-card">
+            <div class="employee-avatar">FD</div>
+            <div class="employee-name">Fatou Diallo</div>
+            <div class="employee-role">Vendeuse principale</div>
+            <div class="employee-badge badge-present">● Présente aujourd'hui</div>
+            <div class="employee-stats">
+              <div class="emp-stat"><div class="emp-stat-value">23</div><div class="emp-stat-label">Ventes</div></div>
+              <div class="emp-stat"><div class="emp-stat-value">8h</div><div class="emp-stat-label">Heures</div></div>
+              <div class="emp-stat"><div class="emp-stat-value">⭐4.8</div><div class="emp-stat-label">Note</div></div>
+            </div>
+            <div class="emp-actions">
+              <button class="emp-btn">📊 Stats</button>
+              <button class="emp-btn">💬 Message</button>
+              <button class="emp-btn primary">🏆 Prime</button>
+            </div>
+          </div>
+          <div class="employee-card">
+            <div class="employee-avatar" style="background:var(--green)">AK</div>
+            <div class="employee-name">Aminata Koné</div>
+            <div class="employee-role">Caissière</div>
+            <div class="employee-badge badge-present">● Présente aujourd'hui</div>
+            <div class="employee-stats">
+              <div class="emp-stat"><div class="emp-stat-value">15</div><div class="emp-stat-label">Ventes</div></div>
+              <div class="emp-stat"><div class="emp-stat-value">8h</div><div class="emp-stat-label">Heures</div></div>
+              <div class="emp-stat"><div class="emp-stat-value">⭐4.5</div><div class="emp-stat-label">Note</div></div>
+            </div>
+            <div class="emp-actions">
+              <button class="emp-btn">📊 Stats</button>
+              <button class="emp-btn">💬 Message</button>
+              <button class="emp-btn primary">🏆 Prime</button>
+            </div>
+          </div>
+          <div class="employee-card">
+            <div class="employee-avatar" style="background:var(--orange)">KY</div>
+            <div class="employee-name">Kouamé Yao</div>
+            <div class="employee-role">Vendeur</div>
+            <div class="employee-badge badge-absent">● Absent aujourd'hui</div>
+            <div class="employee-stats">
+              <div class="emp-stat"><div class="emp-stat-value">0</div><div class="emp-stat-label">Ventes</div></div>
+              <div class="emp-stat"><div class="emp-stat-value">0h</div><div class="emp-stat-label">Heures</div></div>
+              <div class="emp-stat"><div class="emp-stat-value">⭐4.2</div><div class="emp-stat-label">Note</div></div>
+            </div>
+            <div class="emp-actions">
+              <button class="emp-btn">📊 Stats</button>
+              <button class="emp-btn">💬 Message</button>
+              <button class="emp-btn">📞 Appeler</button>
+            </div>
+          </div>
+        </div>
+        <div class="motivation-section">
+          <div class="section-header">
+            <div class="section-title">💬 Messages de motivation</div>
+          </div>
+          <div class="motivation-input-wrap">
+            <input type="text" class="motivation-input" placeholder="Envoyer un message à toute l'équipe..."/>
+            <button class="motivation-send">Envoyer 📨</button>
+          </div>
+          <div class="motivation-item">
+            <div class="motivation-emoji">🏆</div>
+            <div>
+              <div class="motivation-text">Bravo Fatou ! Tu es notre meilleure vendeuse ce mois. Continue comme ça !</div>
+              <div class="motivation-meta">Envoyé à Fatou Diallo · Il y a 2 heures</div>
+            </div>
+          </div>
+          <div class="motivation-item">
+            <div class="motivation-emoji">🎉</div>
+            <div>
+              <div class="motivation-text">Excellent travail toute l'équipe ! On a atteint notre objectif cette semaine !</div>
+              <div class="motivation-meta">Envoyé à toute l'équipe · Hier</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    function showPage(page, btn) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      document.getElementById('page-' + page).classList.add('active');
+      if (btn) btn.classList.add('active');
+    }
+    function selectProject(card) {
+      document.querySelectorAll('.project-card').forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+    }
+  </script>
+
+</body>
+</html>
